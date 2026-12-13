@@ -5,6 +5,7 @@ export const CATEGORIES = [
   { key: 'package', ko: '패키지', label: 'Package' },
   { key: 'graphic', ko: '그래픽', label: 'Graphic' },
   { key: 'logo', ko: '로고', label: 'Logo' },
+  { key: 'web', ko: '웹', label: 'Web' },
 ] as const;
 
 export type CategoryKo = (typeof CATEGORIES)[number]['ko'];
