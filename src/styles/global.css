@@ -1,16 +1,25 @@
+/* ─────────────────────────────────────────────
+   MINDEL — 화이트 베이스 + 블랙 히어로 + 다크 푸터
+   (색을 바꾸고 싶으면 아래 :root 값만 바꾸면 돼요)
+   ───────────────────────────────────────────── */
 :root {
-  --bg: #000;
-  --fg: #fff;
-  --muted: rgba(255, 255, 255, 0.5);
-  --line: rgba(255, 255, 255, 0.16);
+  --bg: #fff;          /* 사이트 배경 */
+  --fg: #111;          /* 기본 글자 */
+  --muted: #8a8a8a;    /* 흐린 글자 */
+  --line: #e4e4e4;     /* 얇은 선 */
+  --rule: #111;        /* 굵은 선 (필터 위, 정보 표) */
+  --dark: #141414;     /* 히어로 배경 */
+  --footer: #1f1f1f;   /* 푸터 배경 */
+  --chip: #ececec;     /* 태그 배경 */
+  --header-h: 64px;
   --gutter: 20px;
-  --max: 1440px;
+  --max: 1340px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 @media (min-width: 768px) {
-  :root { --gutter: 40px; }
+  :root { --gutter: 48px; --header-h: 70px; }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -39,13 +48,21 @@ img { display: block; max-width: 100%; height: auto; }
 
 ::selection { background: var(--fg); color: var(--bg); }
 
-:focus-visible { outline: 1px solid var(--fg); outline-offset: 4px; }
+:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
 
 .wrap {
   width: 100%;
   max-width: var(--max);
   margin: 0 auto;
   padding: 0 var(--gutter);
+}
+
+/* 영문 소제목 (WORKS, OTHER PROJECTS 같은 글자) */
+.eyebrow {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 /* 페이지 이동 시 부드럽게 전환 (지원하는 브라우저만) */
@@ -62,7 +79,7 @@ img { display: block; max-width: 100%; height: auto; }
   transform: none;
 }
 
-/* ── 모션: 자기소개 한 줄씩 ── */
+/* ── 모션: 한 줄씩 나타나기 ── */
 .line {
   display: block;
   opacity: 0;

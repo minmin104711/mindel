@@ -10,6 +10,9 @@ const works = defineCollection({
       category: z.enum(CATEGORIES.map((c) => c.ko) as [string, ...string[]]),
       year: z.coerce.number(),
       cover: image(),
+      // 상세 페이지 맨 위 가로 배너 (비우면 대표 이미지를 써요)
+      banner: z.preprocess((v) => (v === '' || v === null ? undefined : v), image().optional()),
+      client: z.coerce.string().nullish().transform((v) => v ?? ''),
       images: z.array(image()).nullish().transform((v) => v ?? []),
       description: z.string().nullish().transform((v) => v ?? ''),
       // 대표 이미지 아래 정보 (비워도 돼요)

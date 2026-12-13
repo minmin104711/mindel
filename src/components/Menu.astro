@@ -1,10 +1,27 @@
 ---
-// 오른쪽 위 메뉴 버튼(☰)과 오른쪽에서 나오는 메뉴
+// 위쪽 메뉴
+// - PC: 오른쪽에 HOME · WORKS · CONTACT (WORKS에 마우스를 올리면 종류 목록)
+// - 휴대폰: 왼쪽 ☰ 버튼 → 왼쪽에서 나오는 메뉴
 import { CATEGORIES } from '../categories';
 
 const types = [{ key: 'all', label: 'All' }, ...CATEGORIES];
 ---
 
+<!-- PC 메뉴 -->
+<nav class="nav-desk" aria-label="Main">
+  <a href="/" class="nav-link">Home</a>
+  <div class="nav-drop">
+    <a href="/#works" class="nav-link" data-works>Works</a>
+    <ul class="drop">
+      {types.map((t) => (
+        <li><a href={`/?type=${t.key}#works`} data-type={t.key}>{t.label}</a></li>
+      ))}
+    </ul>
+  </div>
+  <a href="/#contact" class="nav-link" data-contact>Contact</a>
+</nav>
+
+<!-- 휴대폰 메뉴 -->
 <button type="button" class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
   <span></span><span></span><span></span>
 </button>
@@ -17,21 +34,20 @@ const types = [{ key: 'all', label: 'All' }, ...CATEGORIES];
   </button>
 
   <ul class="menu-list">
-    <li style="--i:0">
-      <button type="button" class="menu-item works-toggle" aria-expanded="false" aria-controls="menu-works">
+    <li style="--i:0"><a href="/" class="menu-item">Home</a></li>
+    <li style="--i:1">
+      <button type="button" class="menu-item works-toggle" aria-expanded="true" aria-controls="menu-works">
         Works<i aria-hidden="true"></i>
       </button>
       <div id="menu-works" class="sub">
         <ul>
           {types.map((t) => (
-            <li><a href={`/?type=${t.key}#works-title`} data-type={t.key}>{t.label}</a></li>
+            <li><a href={`/?type=${t.key}#works`} data-type={t.key}>{t.label}</a></li>
           ))}
         </ul>
       </div>
     </li>
-    <li style="--i:1">
-      <a href="/#contact" class="menu-item" data-contact>Contact</a>
-    </li>
+    <li style="--i:2"><a href="/#contact" class="menu-item" data-contact>Contact</a></li>
   </ul>
 </nav>
 
@@ -65,31 +81,99 @@ const types = [{ key: 'all', label: 'All' }, ...CATEGORIES];
   document.querySelectorAll('[data-menu-close]').forEach((el) => el.addEventListener('click', () => { close(); btn.focus(); }));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && root.classList.contains('menu-open')) { close(); btn.focus(); } });
 
-  // Works를 누르면 종류 목록이 펼쳐져요
+  // Works를 누르면 종류 목록이 접혔다 펼쳐져요
   toggle.addEventListener('click', () => {
     toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'));
   });
 
   // 메인 화면에 있을 때는 페이지를 다시 열지 않고 바로 이동해요
-  menu.querySelectorAll<HTMLAnchorElement>('[data-type]').forEach((a) =>
+  const goWorks = (type: string) => {
+    window.dispatchEvent(new CustomEvent('mindel:filter', { detail: type }));
+    document.querySelector('#works')?.scrollIntoView({ behavior: 'smooth' });
+  };
+  document.querySelectorAll<HTMLAnchorElement>('[data-type]').forEach((a) =>
     a.addEventListener('click', (e) => {
       if (!onHome) return;
       e.preventDefault();
       close();
-      window.dispatchEvent(new CustomEvent('mindel:filter', { detail: a.dataset.type }));
-      document.querySelector('#works-title')?.scrollIntoView({ behavior: 'smooth' });
+      (document.activeElement as HTMLElement | null)?.blur();
+      goWorks(a.dataset.type!);
     })
   );
-  menu.querySelector<HTMLAnchorElement>('[data-contact]')!.addEventListener('click', (e) => {
-    if (!onHome) return;
-    e.preventDefault();
-    close();
-    document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' });
-  });
+  document.querySelectorAll<HTMLAnchorElement>('[data-works]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      if (!onHome) return;
+      e.preventDefault();
+      document.querySelector('#works')?.scrollIntoView({ behavior: 'smooth' });
+    })
+  );
+  document.querySelectorAll<HTMLAnchorElement>('[data-contact]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      close();
+      document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' });
+    })
+  );
 </script>
 
 <style>
-  /* ☰ 버튼 */
+  /* ── PC 메뉴 ── */
+  .nav-desk {
+    display: none;
+    align-items: center;
+    gap: 34px;
+    margin-right: -2px;
+  }
+  @media (min-width: 768px) {
+    .nav-desk { display: flex; }
+    .menu-btn { display: none !important; }
+  }
+  .nav-link {
+    display: block;
+    padding: 10px 0;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition: opacity 0.2s;
+  }
+  .nav-link:hover { opacity: 0.5; }
+
+  .nav-drop { position: relative; }
+  .drop {
+    list-style: none;
+    margin: 0;
+    padding: 14px 0;
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    min-width: 150px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 6px);
+    transition: opacity 0.25s var(--ease), transform 0.35s var(--ease), visibility 0s linear 0.25s;
+  }
+  .nav-drop:hover .drop,
+  .nav-drop:focus-within .drop {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+    transition: opacity 0.25s var(--ease), transform 0.35s var(--ease);
+  }
+  .drop a {
+    display: block;
+    padding: 6px 22px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    transition: color 0.2s;
+  }
+  .drop a:hover { color: var(--fg); }
+
+  /* ── 휴대폰 ☰ 버튼 ── */
   .menu-btn,
   .menu-close {
     appearance: none;
@@ -98,7 +182,7 @@ const types = [{ key: 'all', label: 'All' }, ...CATEGORIES];
     padding: 0;
     width: 40px;
     height: 40px;
-    margin-right: -9px;
+    margin-left: -9px;
     display: grid;
     place-content: center;
     gap: 6px;
@@ -114,37 +198,35 @@ const types = [{ key: 'all', label: 'All' }, ...CATEGORIES];
     background: currentColor;
   }
 
-  /* 뒤 배경 어둡게 */
   .menu-backdrop {
     position: fixed;
     inset: 0;
     z-index: 50;
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba(0, 0, 0, 0.4);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.4s var(--ease);
   }
 
-  /* 오른쪽에서 나오는 메뉴 */
+  /* 왼쪽에서 나오는 메뉴 */
   .menu {
     position: fixed;
     top: 0;
-    right: 0;
+    left: 0;
     bottom: 0;
     z-index: 60;
-    width: min(86vw, 380px);
+    width: min(84vw, 360px);
     overflow-y: auto;
-    background: #000;
-    border-left: 1px solid var(--line);
-    padding: calc(env(safe-area-inset-top) + 96px) var(--gutter) 40px 32px;
-    transform: translate3d(100%, 0, 0);
+    background: var(--bg);
+    padding: calc(env(safe-area-inset-top) + 88px) var(--gutter) 40px;
+    transform: translate3d(-100%, 0, 0);
     visibility: hidden;
     transition: transform 0.5s var(--ease), visibility 0s linear 0.5s;
   }
   .menu-close {
     position: absolute;
-    top: calc(env(safe-area-inset-top) + 10px);
-    right: var(--gutter);
+    top: calc(env(safe-area-inset-top) + 12px);
+    left: var(--gutter);
     gap: 0;
   }
   .menu-close span { grid-area: 1 / 1; }
@@ -161,10 +243,12 @@ const types = [{ key: 'all', label: 'All' }, ...CATEGORIES];
 
   .menu-list { list-style: none; margin: 0; padding: 0; }
   .menu-list > li {
+    border-top: 1px solid var(--line);
     opacity: 0;
-    transform: translate3d(16px, 0, 0);
+    transform: translate3d(-12px, 0, 0);
     transition: opacity 0.4s var(--ease), transform 0.5s var(--ease);
   }
+  .menu-list > li:last-child { border-bottom: 1px solid var(--line); }
   :global(html.menu-open) .menu-list > li {
     opacity: 1;
     transform: none;
@@ -175,28 +259,23 @@ const types = [{ key: 'all', label: 'All' }, ...CATEGORIES];
     appearance: none;
     background: none;
     border: 0;
-    padding: 8px 0;
+    padding: 16px 0;
     width: 100%;
     display: flex;
     justify-content: space-between;
     align-items: center;
     font: inherit;
-    font-size: 34px;
+    font-size: 14px;
     font-weight: 600;
-    letter-spacing: -0.03em;
-    line-height: 1.2;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
     color: var(--fg);
     text-align: left;
     cursor: pointer;
   }
 
   /* Works 옆 + / − 표시 */
-  .menu-item i {
-    position: relative;
-    width: 14px;
-    height: 14px;
-    margin-right: 4px;
-  }
+  .menu-item i { position: relative; width: 11px; height: 11px; }
   .menu-item i::before,
   .menu-item i::after {
     content: '';
@@ -205,31 +284,26 @@ const types = [{ key: 'all', label: 'All' }, ...CATEGORIES];
     top: 50%;
     width: 100%;
     height: 1.5px;
-    background: var(--muted);
+    background: var(--fg);
     transition: transform 0.4s var(--ease);
   }
   .menu-item i::after { transform: rotate(90deg); }
   .works-toggle[aria-expanded='true'] i::after { transform: rotate(0deg); }
 
-  /* 종류 목록: 부드럽게 펼쳐져요 */
   .sub {
     display: grid;
     grid-template-rows: 0fr;
     transition: grid-template-rows 0.45s var(--ease);
   }
   .works-toggle[aria-expanded='true'] + .sub { grid-template-rows: 1fr; }
-  .sub ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-  }
-  .sub li:first-child { margin-top: 6px; }
-  .sub li:last-child { margin-bottom: 18px; }
+  .sub ul { list-style: none; margin: 0; padding: 0; overflow: hidden; }
+  .sub li:last-child { margin-bottom: 12px; }
   .sub a {
     display: block;
-    padding: 7px 0;
-    font-size: 18px;
+    padding: 6px 0 6px 2px;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
     color: var(--muted);
     transition: color 0.2s;
   }
@@ -237,6 +311,6 @@ const types = [{ key: 'all', label: 'All' }, ...CATEGORIES];
   .sub a[aria-current] { color: var(--fg); }
 
   @media (prefers-reduced-motion: reduce) {
-    .menu, .menu-backdrop, .menu-list > li, .sub { transition: none !important; }
+    .menu, .menu-backdrop, .menu-list > li, .sub, .drop { transition: none !important; }
   }
 </style>

@@ -10,145 +10,267 @@ export async function getStaticPaths() {
     params: { slug: work.id },
     props: {
       work,
-      next: works[(i + 1) % works.length],
-      // 목록에서 고른 종류 안에서 "다음"을 고를 수 있게 전체 순서를 넘겨요
-      order: works.map((w) => ({ id: w.id, title: w.data.title, category: categoryOf(w.data.category).key })),
+      // OTHER PROJECTS: 이 작업물 다음 순서부터 최대 10개
+      others: [...works.slice(i + 1), ...works.slice(0, i)].slice(0, 10),
     },
   }));
 }
 
-const { work, next, order } = Astro.props;
-const { title, category, year, cover, images, description, period, contribution, tools, model } = work.data;
-// 대표 이미지 아래 정보: 비어 있는 줄은 빼요
-const facts = [
-  ['Period', period],
-  ['Contribution', contribution],
-  ['Tools', tools],
-  ['Model', model],
-].filter(([, v]) => v && v.trim());
-// PC에서도 태블릿 정도 폭(820px)으로만 보여요
-const sizes = '(min-width: 900px) 820px, 100vw';
+const { work, others } = Astro.props;
+const { title, client, category, year, cover, banner, images, description, period, contribution, tools, model } = work.data;
+const cat = categoryOf(category);
+
+// 왼쪽 정보 표: 비어 있는 줄은 빼요
+const facts: [string, string][] = (
+  [
+    ['Year', String(year)],
+    ['Period', period],
+    ['Contribution', contribution],
+    ['Tools', tools],
+    ['Model', model],
+  ] as [string, string][]
+).filter(([, v]) => v && v.trim());
+
+const imgSizes = '(min-width: 1024px) 860px, 100vw';
 ---
 
 <Base title={title} description={description || title}>
-  <article class="wrap detail">
+  <!-- 1. 맨 위 큰 이미지 (가로 배너가 없으면 대표 이미지) -->
+  <div class="banner">
+    <Image
+      src={banner ?? cover}
+      alt={title}
+      widths={[750, 1280, 1920, 2400]}
+      sizes="100vw"
+      loading="eager"
+      format="webp"
+      quality={82}
+    />
+  </div>
+
+  <article class="detail wrap">
+    <!-- 2. 제목 · 태그 · 설명 -->
     <header class="head">
-      <a href="/#works-title" class="back">← Works</a>
-      <h1 class="line" style="--i:0">{title}</h1>
-      <p class="info line" style="--i:1">{categoryOf(category).label} · {year}</p>
+      <p class="sub line" style="--i:0">{client || `${cat.label} · ${year}`}</p>
+      <h1 class="title line" style="--i:1">{title}</h1>
+      <ul class="chips line" style="--i:2">
+        <li>{cat.label}</li>
+      </ul>
+      {description && <p class="desc line" style="--i:3">{description}</p>}
     </header>
 
-    <!-- 순서: 제목 → 대표 이미지 → 작업 정보 → 설명 → 상세 이미지 -->
-    <Image class="cover line" style="--i:2" src={cover} alt={title} widths={[640, 1080, 1600, 2000]} sizes={sizes} loading="eager" format="webp" quality={82} />
-
-    {(facts.length > 0 || description) && (
-      <div class="about">
-        {facts.length > 0 && (
-          <dl class="facts reveal">
-            {facts.map(([k, v]) => (
-              <div>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
+    <!-- 3. 왼쪽 정보 표 (PC에서는 스크롤해도 따라와요) -->
+    <aside class="facts-col">
+      <dl class="facts">
+        {client && (
+          <div><dt>Client</dt><dd>{client}</dd></div>
         )}
-        {description && <p class="desc reveal">{description}</p>}
-      </div>
-    )}
+        <div>
+          <dt>Category</dt>
+          <dd><span class="chip">{cat.label}</span></dd>
+        </div>
+        {facts.map(([k, v]) => (
+          <div><dt>{k}</dt><dd>{v}</dd></div>
+        ))}
+      </dl>
+    </aside>
 
+    <!-- 4. 오른쪽 상세 이미지 -->
     <div class="images">
+      {banner && (
+        <Image class="reveal" src={cover} alt={title} widths={[640, 1080, 1720]} sizes={imgSizes} format="webp" quality={82} />
+      )}
       {images.map((img, i) => (
-        <Image class="reveal" src={img} alt={`${title} 상세 이미지 ${i + 1}`} widths={[640, 1080, 1600, 2000]} sizes={sizes} format="webp" quality={82} />
+        <Image class="reveal" src={img} alt={`${title} 상세 이미지 ${i + 1}`} widths={[640, 1080, 1720]} sizes={imgSizes} format="webp" quality={82} />
       ))}
     </div>
-
-    {next && next.id !== work.id && (
-      <a href={`/works/${next.id}/`} class="next" data-current={work.id} data-order={JSON.stringify(order)}>
-        <span>Next</span>
-        <strong>{next.data.title}</strong>
-      </a>
-    )}
   </article>
+
+  <!-- 5. 다른 작업물 -->
+  {others.length > 0 && (
+    <section class="others">
+      <div class="wrap">
+        <h2 class="others-title">Other Projects</h2>
+      </div>
+      <ul class="rail">
+        {others.map((w) => (
+          <li>
+            <a href={`/works/${w.id}/`} class="rail-card">
+              <Image src={w.data.cover} alt={w.data.title} widths={[320, 480, 640]} sizes="(min-width: 768px) 22vw, 62vw" format="webp" quality={78} />
+              <span class="rail-over">{w.data.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 </Base>
 
-<script>
-  import { CATEGORIES } from '../../categories';
-  // 목록에서 종류(그래픽/사진/패키지)를 골라 두었으면, 그 종류 안에서 다음 작업물로 넘어가요
-  const link = document.querySelector<HTMLAnchorElement>('.next');
-  let filter = 'all';
-  try { filter = sessionStorage.getItem('mindel-filter') || 'all'; } catch {}
+<style>
+  /* ── 1. 배너 ── */
+  .banner {
+    height: 62vw;
+    max-height: 78svh;
+    background: #f2f2f2;
+    overflow: hidden;
+  }
+  .banner :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @media (min-width: 768px) {
+    .banner { height: min(80svh, 56vw); max-height: none; }
+  }
 
-  if (link && filter !== 'all') {
-    const order: { id: string; title: string; category: string }[] = JSON.parse(link.dataset.order!);
-    const label = CATEGORIES.find((c) => c.key === filter)?.label ?? filter;
-    const list = order.filter((w) => w.category === filter);
-    const i = list.findIndex((w) => w.id === link.dataset.current);
+  /* ── 레이아웃: PC는 왼쪽 정보 / 오른쪽 내용 ── */
+  .detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'head' 'facts' 'images';
+  }
+  .head { grid-area: head; }
+  .facts-col { grid-area: facts; }
+  .images { grid-area: images; }
 
-    if (i !== -1) {
-      const labelEl = link.querySelector('span')!;
-      const title = link.querySelector('strong')!;
-      if (list.length > 1) {
-        const next = list[(i + 1) % list.length];
-        link.href = `/works/${next.id}/`;
-        labelEl.textContent = `Next · ${label}`;
-        title.textContent = next.title;
-      } else {
-        // 이 종류에 작업물이 하나뿐이면 목록으로
-        link.href = '/#works-title';
-        labelEl.textContent = label;
-        title.textContent = '← Back';
-      }
+  @media (min-width: 1024px) {
+    .detail {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+      grid-template-areas: '. head' 'facts images';
+      column-gap: 56px;
     }
   }
-</script>
 
-<style>
-  /* PC에서는 가운데 820px만 쓰고 양옆은 여백 */
-  .detail { max-width: calc(820px + var(--gutter) * 2); }
-  .head { padding: 40px 0 32px; }
-  .back {
+  /* ── 2. 제목 · 태그 · 설명 ── */
+  .head { padding: 48px 0 40px; }
+  .sub { font-size: 15px; letter-spacing: -0.01em; }
+  .title {
+    margin-top: 2px;
+    font-size: clamp(22px, 5.6vw, 30px);
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.025em;
+  }
+  .chips { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips li, .chip {
     display: inline-block;
+    padding: 3px 9px 2px;
+    background: var(--chip);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .desc {
+    margin-top: 28px;
+    font-size: 14px;
+    line-height: 1.9;
+    color: #333;
+    white-space: pre-line;
+  }
+  @media (min-width: 1024px) {
+    .head { padding: 72px 0 64px; }
+    .sub { font-size: 17px; }
+    .desc { font-size: 15px; max-width: 46em; }
+  }
+
+  /* ── 3. 정보 표 ── */
+  .facts-col { margin-bottom: 40px; }
+  .facts {
+    margin: 0;
+    border-top: 2px solid var(--rule);
     font-size: 13px;
-    color: var(--muted);
-    margin-bottom: 40px;
-    transition: color 0.2s;
   }
-  .back:hover { color: var(--fg); }
-  h1 {
-    font-size: clamp(28px, 7vw, 56px);
-    line-height: 1.25;
-    letter-spacing: -0.03em;
+  .facts div {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 12px;
+    align-items: center;
+    min-height: 46px;
+    padding: 10px 0;
+    border-bottom: 1px solid #cfcfcf;
   }
-  .info { margin-top: 10px; font-size: 14px; color: var(--muted); }
-  .about { margin: 32px 0 56px; }
-  .facts { margin: 0; display: grid; gap: 6px; font-size: 15px; line-height: 1.6; }
-  .facts div { display: grid; grid-template-columns: 120px 1fr; gap: 12px; }
-  .facts dt { font-weight: 700; }
-  .facts dd { margin: 0; font-weight: 400; color: rgba(255, 255, 255, 0.85); }
-  .desc { font-size: 16px; line-height: 1.75; color: rgba(255, 255, 255, 0.85); white-space: pre-line; }
-  .facts + .desc { margin-top: 28px; }
+  .facts dt {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .facts dd { margin: 0; color: #222; }
+  @media (min-width: 1024px) {
+    .facts-col { margin-bottom: 0; }
+    .facts {
+      position: sticky;
+      top: calc(var(--header-h) + 24px);
+    }
+  }
 
-  .images { display: grid; gap: 12px; }
-  .cover, .images :global(img) {
+  /* ── 4. 상세 이미지: 간격 없이 이어져요 ── */
+  .images :global(img) {
     width: 100%;
-    background: #111;
-    /* 피그마 내보내기 등으로 가장자리에 생기는 얇은 밝은 줄을 가려요 (가장자리 2px) */
-    clip-path: inset(2px);
-  }
-  /* 설명이 없으면 대표 이미지와 상세 이미지 사이는 이미지 간격만큼 */
-  .cover + .images { margin-top: 12px; }
-  @media (min-width: 768px) {
-    .images { gap: 24px; }
-    .cover + .images { margin-top: 24px; }
+    background: #f2f2f2;
+    clip-path: inset(1px); /* 가장자리 얇은 줄 가리기 */
   }
 
-  .next {
-    display: block;
-    margin-top: 96px;
-    padding-top: 32px;
-    border-top: 1px solid var(--line);
+  /* ── 5. OTHER PROJECTS ── */
+  .others { margin-top: 110px; }
+  .others-title {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    margin-bottom: 22px;
   }
-  .next span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
-  .next strong { font-size: clamp(22px, 5vw, 36px); font-weight: 600; letter-spacing: -0.02em; }
+  .rail {
+    list-style: none;
+    margin: 0;
+    padding: 0 var(--gutter);
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 var(--gutter);
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail li { flex: none; width: 62vw; scroll-snap-align: start; }
+  .rail li:last-child { margin-right: var(--gutter); }
+  @media (min-width: 768px) {
+    .others-title { font-size: 24px; }
+    .rail li { width: calc((min(100vw, var(--max)) - var(--gutter) * 2 - 30px) / 4.3); }
+    /* PC: 넓은 화면에서도 제목과 같은 줄에서 시작 */
+    .rail { padding-left: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); scroll-padding-left: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); }
+  }
+  .rail-card {
+    position: relative;
+    display: block;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: #f2f2f2;
+  }
+  .rail-card :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    clip-path: inset(1px);
+    transition: transform 0.9s var(--ease);
+  }
+  .rail-over {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    padding: 18px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    background: rgba(0, 0, 0, 0.42);
+    opacity: 0;
+    transition: opacity 0.4s var(--ease);
+  }
+  @media (hover: hover) {
+    .rail-card:hover .rail-over { opacity: 1; }
+    .rail-card:hover :global(img) { transform: scale(1.03); }
+  }
 </style>
