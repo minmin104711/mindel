@@ -163,9 +163,9 @@ const rich = (t: string) =>
     padding-top: 64px;
     padding-bottom: 64px;
   }
-  /* 메인 영문: 화면 폭을 거의 채우는 크기 (휴대폰 약 97px, PC 최대 150px) */
+  /* 메인 영문 (휴대폰 약 70px, PC 최대 150px) */
   .hero-text {
-    font-size: clamp(56px, 25vw, 150px);
+    font-size: clamp(48px, 18vw, 150px);
     font-weight: 800;
     line-height: 0.98;
     letter-spacing: -0.045em;
@@ -294,12 +294,6 @@ const rich = (t: string) =>
   /* ── 3. 작업물 ── */
   .works {
     scroll-margin-top: calc(var(--header-h) + 8px);
-  }
-  .works::before {
-    content: '';
-    display: block;
-    height: 2px;
-    background: var(--rule);
   }
   /* 소개 문단이 없을 때 위 여백 */
   .hero + .works { padding-top: 72px; }
