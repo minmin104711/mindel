@@ -154,6 +154,7 @@ const rich = (t: string) =>
   }
   .hero-in {
     position: relative;
+    z-index: 2;
     min-height: calc(100svh - var(--header-h)); /* 휴대폰: 한 화면 가득 */
     display: flex;
     flex-direction: column;
@@ -184,7 +185,23 @@ const rich = (t: string) =>
   }
 
   /* 아래로 스크롤 안내: 회색 글씨 + 작은 화살표가 천천히 아래로 움직여요 */
+  /* SCROLL 글씨 뒤: 아래로 갈수록 진해지는 검정 그라데이션 (선 그림 위에 깔려 글씨가 잘 보이게) */
+  .hero::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    height: 180px;
+    background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.85) 55%, #000);
+    pointer-events: none;
+  }
+  @media (min-width: 768px) {
+    .hero::after { height: 200px; }
+  }
   .scroll-cue {
+    z-index: 2;
     position: absolute;
     left: 50%;
     bottom: calc(22px + env(safe-area-inset-bottom));
