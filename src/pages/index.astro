@@ -39,7 +39,13 @@ const rich = (t: string) =>
         <p class="hero-sub line eyebrow" style={`--i:${lines.length + 1}`}>{site.subtitle}</p>
       )}
     </div>
+    <!-- 아래로 스크롤 안내 (누르면 다음 화면으로) -->
+    <a href="#next" class="scroll-cue" aria-label="Scroll down">
+      <span>Scroll</span>
+      <svg viewBox="0 0 10 14" aria-hidden="true"><path d="M5 1v11M1 8.5 5 12.5 9 8.5" /></svg>
+    </a>
   </section>
+  <div id="next"></div>
 
   <!-- 2. 소개 문단 -->
   {(aboutTitle || aboutBody) && (
@@ -116,6 +122,14 @@ const rich = (t: string) =>
 
   buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.filter!, true)));
 
+  // Scroll 안내를 누르면 다음 화면으로 부드럽게 이동
+  document.querySelector('.scroll-cue')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    const next = document.querySelector<HTMLElement>('#next')!;
+    const header = document.querySelector<HTMLElement>('.header')!.offsetHeight;
+    window.scrollTo({ top: next.getBoundingClientRect().top + window.scrollY - header, behavior: 'smooth' });
+  });
+
   // 메뉴에서 이 화면에 있을 때 종류를 누르면 바로 바꿔요
   window.addEventListener('mindel:filter', (e) => apply((e as CustomEvent<string>).detail, true));
 
@@ -167,6 +181,55 @@ const rich = (t: string) =>
     .hero-text {
       font-size: clamp(88px, 10.5vw, 150px);
     }
+  }
+
+  /* 아래로 스크롤 안내: 회색 글씨 + 작은 화살표가 천천히 아래로 움직여요 */
+  .scroll-cue {
+    position: absolute;
+    left: 50%;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 10px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.45);
+    opacity: 0;
+    animation: cue-in 1s var(--ease) 1.4s forwards;
+    transition: color 0.25s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .scroll-cue:hover { color: rgba(255, 255, 255, 0.85); }
+  .scroll-cue svg {
+    width: 9px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: cue-bob 1.8s ease-in-out 2s infinite;
+  }
+  .scroll-cue span { animation: cue-pulse 1.8s ease-in-out 2s infinite; }
+  @keyframes cue-in { to { opacity: 1; } }
+  @keyframes cue-bob {
+    0%, 100% { transform: translateY(-2px); }
+    50% { transform: translateY(4px); }
+  }
+  @keyframes cue-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+  }
+  @media (min-width: 768px) {
+    .scroll-cue { bottom: 30px; font-size: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-cue { opacity: 1; animation: none; }
+    .scroll-cue svg, .scroll-cue span { animation: none; }
   }
 
   /* ── 2. 소개 ──
