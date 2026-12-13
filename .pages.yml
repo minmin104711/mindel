@@ -39,13 +39,13 @@ content:
         description: "예: 빵이당 / 개인 작업이면 비워요. 목록에서 마우스를 올리면 제목 위에 작게 보여요 (비우면 종류 · 연도)"
         type: string
       - name: cover
-        label: 대표 이미지
-        description: 목록에 보이는 사진이에요. 정사각형(1:1)으로 보여요. 1600×1600px 추천.
+        label: 썸네일 (1:1)
+        description: 메인 목록에 보이는 정사각형 사진이에요. 1600×1600px 추천.
         type: image
         required: true
       - name: banner
-        label: 가로 배너 이미지 (선택)
-        description: 상세 페이지 맨 위에 꽉 차게 보이는 가로 사진이에요. 2400×1350px(16:9) 추천. 비우면 대표 이미지가 잘려서 보여요.
+        label: 상단 이미지 (16:9)
+        description: 작업물을 눌렀을 때 맨 위에 꽉 차게 보이는 가로 사진이에요. 2400×1350px 추천. 비워두면 썸네일이 16:9로 잘려서 보여요.
         type: image
       - name: period
         label: 작업기간

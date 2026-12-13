@@ -23,7 +23,6 @@ const cat = categoryOf(category);
 // 왼쪽 정보 표: 비어 있는 줄은 빼요
 const facts: [string, string][] = (
   [
-    ['Year', String(year)],
     ['Period', period],
     ['Contribution', contribution],
     ['Tools', tools],
@@ -35,7 +34,7 @@ const imgSizes = '(min-width: 1024px) 860px, 100vw';
 ---
 
 <Base title={title} description={description || title}>
-  <!-- 1. 맨 위 큰 이미지 (가로 배너가 없으면 대표 이미지) -->
+  <!-- 1. 상단 이미지 16:9 (비워두면 썸네일을 16:9로 잘라서 보여줘요) -->
   <div class="banner">
     <Image
       src={banner ?? cover}
@@ -51,7 +50,7 @@ const imgSizes = '(min-width: 1024px) 860px, 100vw';
   <article class="detail wrap">
     <!-- 2. 제목 · 태그 · 설명 -->
     <header class="head">
-      <p class="sub line" style="--i:0">{client || `${cat.label} · ${year}`}</p>
+      <p class="sub line" style="--i:0">{client || cat.label}</p>
       <h1 class="title line" style="--i:1">{title}</h1>
       <ul class="chips line" style="--i:2">
         <li>{cat.label}</li>
@@ -77,9 +76,6 @@ const imgSizes = '(min-width: 1024px) 860px, 100vw';
 
     <!-- 4. 오른쪽 상세 이미지 -->
     <div class="images">
-      {banner && (
-        <Image class="reveal" src={cover} alt={title} widths={[640, 1080, 1720]} sizes={imgSizes} format="webp" quality={82} />
-      )}
       {images.map((img, i) => (
         <Image class="reveal" src={img} alt={`${title} 상세 이미지 ${i + 1}`} widths={[640, 1080, 1720]} sizes={imgSizes} format="webp" quality={82} />
       ))}
@@ -109,8 +105,8 @@ const imgSizes = '(min-width: 1024px) 860px, 100vw';
 <style>
   /* ── 1. 배너 ── */
   .banner {
-    height: 62vw;
-    max-height: 78svh;
+    aspect-ratio: 16 / 9;
+    max-height: calc(100svh - var(--header-h));
     background: var(--ph);
     overflow: hidden;
   }
@@ -118,9 +114,6 @@ const imgSizes = '(min-width: 1024px) 860px, 100vw';
     width: 100%;
     height: 100%;
     object-fit: cover;
-  }
-  @media (min-width: 768px) {
-    .banner { height: min(80svh, 56vw); max-height: none; }
   }
 
   /* ── 레이아웃: PC는 왼쪽 정보 / 오른쪽 내용 ── */

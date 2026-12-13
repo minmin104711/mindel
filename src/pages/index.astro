@@ -131,7 +131,7 @@ const aboutBody = (site.about ?? '').trim();
   }
   .hero-in {
     position: relative;
-    min-height: calc(66svh - var(--header-h));
+    min-height: calc(100svh - var(--header-h)); /* 휴대폰: 한 화면 가득 */
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -174,6 +174,23 @@ const aboutBody = (site.about ?? '').trim();
   }
   .about-body { white-space: pre-line; color: var(--text2); max-width: 40em; }
   .about-title + .about-body { margin-top: 16px; }
+
+  /* 휴대폰: 소개는 흰 바탕 + 검정 글씨로 한 화면 가득 */
+  @media (max-width: 767px) {
+    .about {
+      max-width: none;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-top: 64px;
+      padding-bottom: 64px;
+      background: #fff;
+      color: #111;
+    }
+    .about .about-body { color: #333; }
+    .about + .works { padding-top: 56px; }
+  }
   @media (min-width: 768px) {
     .about-title { font-size: 32px; }
     .about-title + .about-body { margin-top: 20px; }
