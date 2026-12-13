@@ -131,7 +131,7 @@ const aboutBody = aboutRest.join('\n');
   }
   .hero-in {
     position: relative;
-    min-height: calc(78svh - var(--header-h));
+    min-height: calc(66svh - var(--header-h));
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -158,16 +158,16 @@ const aboutBody = aboutRest.join('\n');
 
   /* ── 2. 소개 문단 ── */
   .about {
-    padding-top: 88px;
+    padding-top: 40px;
     padding-bottom: 72px;
     font-size: 16px;
     line-height: 1.7;
     letter-spacing: -0.01em;
   }
   .about-lead { font-weight: 700; white-space: pre-line; }
-  .about-body { white-space: pre-line; }
+  .about-body { white-space: pre-line; color: var(--text2); }
   @media (min-width: 768px) {
-    .about { padding-top: 120px; padding-bottom: 88px; font-size: 18px; }
+    .about { padding-top: 72px; padding-bottom: 88px; font-size: 18px; }
   }
 
   /* ── 3. 작업물 ── */
@@ -240,7 +240,7 @@ const aboutBody = aboutRest.join('\n');
     display: block;
     aspect-ratio: 1 / 1;
     overflow: hidden;
-    background: #f2f2f2;
+    background: var(--ph);
   }
   .card :global(img) {
     width: 100%;
