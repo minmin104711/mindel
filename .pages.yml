@@ -86,13 +86,17 @@ content:
       - name: subtitle
         label: 큰 글씨 아래 작은 글씨
         type: string
+      - name: aboutLabel
+        label: 소개 작은 영문
+        description: "소개 타이틀 위에 작게 보이는 글씨예요. 예: About Mindel (비우면 안 보여요)"
+        type: string
       - name: aboutTitle
         label: 소개 타이틀
-        description: 소개 본문 위에 크게 보이는 제목이에요. 엔터로 줄을 나눌 수 있어요. 비우면 안 보여요.
+        description: "크게 보이는 제목이에요. 엔터로 줄을 나눠요. **이렇게** 별표 두 개로 감싸면 굵게 보여요 (나머지는 보통 굵기)."
         type: text
       - name: about
         label: 소개 본문
-        description: 타이틀 아래 보이는 설명 글이에요. 엔터로 줄을 나눈 그대로 보여요. 비우면 안 보여요.
+        description: "타이틀 아래 설명 글이에요. 엔터로 나눈 줄 그대로 보여요. **이렇게** 감싸면 굵게 강조돼요."
         type: text
       - name: email
         label: 이메일

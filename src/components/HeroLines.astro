@@ -221,7 +221,7 @@ const paths = strokes
     top: 50%;
     /* 휴대폰: 민들레 중심이 화면 가운데 오도록 크게 */
     left: 50%;
-    height: 72%;
+    height: 46%; /* 휴대폰: 민들레 전체가 화면 안에 들어오게 */
     width: auto;
     aspect-ratio: 16 / 9;
     transform: translate(-65.6%, -58%);
@@ -233,6 +233,18 @@ const paths = strokes
     /* 그림 자체의 아래쪽 끝도 부드럽게 */
     -webkit-mask-image: linear-gradient(#000 60%, transparent);
     mask-image: linear-gradient(#000 60%, transparent);
+  }
+
+  /* 휴대폰: 아래쪽이 덜 흐려지게 */
+  @media (max-width: 767px) {
+    .art {
+      -webkit-mask-image: linear-gradient(#000 85%, transparent);
+      mask-image: linear-gradient(#000 85%, transparent);
+    }
+    svg {
+      -webkit-mask-image: linear-gradient(#000 82%, transparent);
+      mask-image: linear-gradient(#000 82%, transparent);
+    }
   }
 
   @media (min-width: 768px) {

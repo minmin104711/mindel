@@ -15,8 +15,16 @@ const categories = CATEGORIES.map((c) => ({
 // 히어로 문장: 줄바꿈(엔터)마다 한 줄씩 나타나요
 const lines = site.intro.split('\n').map((l) => l.trim()).filter(Boolean);
 // 소개: 타이틀(크게) + 본문 — Pages CMS "사이트 정보"에서 고쳐요
+const aboutLabel = (site.aboutLabel ?? '').trim();
 const aboutTitle = (site.aboutTitle ?? '').trim();
 const aboutBody = (site.about ?? '').trim();
+// **이렇게** 감싼 부분만 굵게 (나머지 글자는 그대로 안전하게 표시)
+const rich = (t: string) =>
+  t
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\*\*([\s\S]+?)\*\*/g, '<strong>$1</strong>');
 ---
 
 <Base>
@@ -36,8 +44,9 @@ const aboutBody = (site.about ?? '').trim();
   <!-- 2. 소개 문단 -->
   {(aboutTitle || aboutBody) && (
     <section class="about wrap reveal">
-      {aboutTitle && <h2 class="about-title">{aboutTitle}</h2>}
-      {aboutBody && <p class="about-body">{aboutBody}</p>}
+      {aboutLabel && <p class="about-label">{aboutLabel}</p>}
+      {aboutTitle && <h2 class="about-title" set:html={rich(aboutTitle)} />}
+      {aboutBody && <p class="about-body" set:html={rich(aboutBody)} />}
     </section>
   )}
 
@@ -140,40 +149,65 @@ const aboutBody = (site.about ?? '').trim();
     padding-top: 64px;
     padding-bottom: 64px;
   }
+  /* 메인 영문: 화면 폭을 거의 채우는 크기 (휴대폰 약 97px, PC 최대 150px) */
   .hero-text {
-    font-size: clamp(42px, 9.4vw, 104px);
+    font-size: clamp(56px, 25vw, 150px);
     font-weight: 800;
-    line-height: 1.04;
-    letter-spacing: -0.04em;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
   }
   .hero-sub {
-    margin-top: 22px;
+    margin-top: 28px;
     color: rgba(255, 255, 255, 0.6);
   }
   @media (min-width: 768px) {
     .hero-in {
       min-height: calc(88svh - var(--header-h));
     }
+    .hero-text {
+      font-size: clamp(88px, 10.5vw, 150px);
+    }
   }
 
-  /* ── 2. 소개 문단 ── */
+  /* ── 2. 소개 ──
+     위계: 작은 영문(회색, 세미볼드) → 큰 타이틀(보통 + **굵게** 섞어서) → 본문(**굵게** 강조) */
   .about {
-    padding-top: 40px;
-    padding-bottom: 72px;
-    font-size: 16px;
-    line-height: 1.7;
-    letter-spacing: -0.01em;
+    padding-top: 88px;
+    padding-bottom: 88px;
+  }
+  .about-label {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    color: var(--muted);
   }
   .about-title {
-    font-size: 24px;
-    font-weight: 600;
-    line-height: 1.4;
-    letter-spacing: -0.025em;
+    font-size: 34px;
+    font-weight: 400;
+    line-height: 1.42;
+    letter-spacing: -0.035em;
     white-space: pre-line;
-    text-wrap: balance; /* 줄바꿈될 때 두 줄 길이를 비슷하게 */
   }
-  .about-body { white-space: pre-line; color: var(--text2); max-width: 40em; }
-  .about-title + .about-body { margin-top: 16px; }
+  .about-title :global(strong) { font-weight: 800; }
+  .about-body {
+    font-size: 16px;
+    line-height: 1.8;
+    letter-spacing: -0.015em;
+    color: var(--text2);
+    white-space: pre-line;
+    max-width: 40em;
+  }
+  .about-body :global(strong) { font-weight: 700; color: var(--fg); }
+  .about-label + .about-title { margin-top: 22px; }
+  .about-title + .about-body { margin-top: 44px; }
+  @media (min-width: 768px) {
+    .about { padding-top: 140px; padding-bottom: 120px; }
+    .about-label { font-size: 17px; }
+    .about-title { font-size: 52px; line-height: 1.34; }
+    .about-body { font-size: 19px; }
+    .about-label + .about-title { margin-top: 28px; }
+    .about-title + .about-body { margin-top: 56px; }
+  }
 
   /* 휴대폰: 소개는 흰 바탕 + 검정 글씨로 한 화면 가득 */
   @media (max-width: 767px) {
@@ -188,15 +222,10 @@ const aboutBody = (site.about ?? '').trim();
       background: #fff;
       color: #111;
     }
-    .about .about-body { color: #333; }
+    .about .about-label { color: #8a8a8a; }
+    .about .about-body { color: #3a3a3a; }
+    .about .about-body :global(strong) { color: #111; }
     .about + .works { padding-top: 56px; }
-  }
-  @media (min-width: 768px) {
-    .about-title { font-size: 32px; }
-    .about-title + .about-body { margin-top: 20px; }
-  }
-  @media (min-width: 768px) {
-    .about { padding-top: 72px; padding-bottom: 88px; font-size: 18px; }
   }
 
   /* ── 3. 작업물 ── */
