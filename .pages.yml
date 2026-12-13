@@ -86,9 +86,13 @@ content:
       - name: subtitle
         label: 큰 글씨 아래 작은 글씨
         type: string
+      - name: aboutTitle
+        label: 소개 타이틀
+        description: 소개 본문 위에 크게 보이는 제목이에요. 엔터로 줄을 나눌 수 있어요. 비우면 안 보여요.
+        type: text
       - name: about
-        label: 소개 문단 (검은 화면 아래)
-        description: 빈 줄(엔터 두 번) 앞의 첫 문단은 굵게, 그 뒤는 보통 굵기로 보여요. 비우면 안 보여요.
+        label: 소개 본문
+        description: 타이틀 아래 보이는 설명 글이에요. 엔터로 줄을 나눈 그대로 보여요. 비우면 안 보여요.
         type: text
       - name: email
         label: 이메일

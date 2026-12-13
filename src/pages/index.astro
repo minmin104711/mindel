@@ -14,9 +14,9 @@ const categories = CATEGORIES.map((c) => ({
 }));
 // 히어로 문장: 줄바꿈(엔터)마다 한 줄씩 나타나요
 const lines = site.intro.split('\n').map((l) => l.trim()).filter(Boolean);
-// 소개 문단: 빈 줄 앞 첫 문단은 굵게, 나머지는 보통 굵기
-const [aboutLead = '', ...aboutRest] = (site.about ?? '').trim().split(/\n\s*\n/);
-const aboutBody = aboutRest.join('\n');
+// 소개: 타이틀(크게) + 본문 — Pages CMS "사이트 정보"에서 고쳐요
+const aboutTitle = (site.aboutTitle ?? '').trim();
+const aboutBody = (site.about ?? '').trim();
 ---
 
 <Base>
@@ -34,9 +34,9 @@ const aboutBody = aboutRest.join('\n');
   </section>
 
   <!-- 2. 소개 문단 -->
-  {aboutLead && (
+  {(aboutTitle || aboutBody) && (
     <section class="about wrap reveal">
-      <p class="about-lead">{aboutLead}</p>
+      {aboutTitle && <h2 class="about-title">{aboutTitle}</h2>}
       {aboutBody && <p class="about-body">{aboutBody}</p>}
     </section>
   )}
@@ -164,8 +164,19 @@ const aboutBody = aboutRest.join('\n');
     line-height: 1.7;
     letter-spacing: -0.01em;
   }
-  .about-lead { font-weight: 700; white-space: pre-line; }
+  .about-title {
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.025em;
+    white-space: pre-line;
+  }
   .about-body { white-space: pre-line; color: var(--text2); }
+  .about-title + .about-body { margin-top: 16px; }
+  @media (min-width: 768px) {
+    .about-title { font-size: 32px; }
+    .about-title + .about-body { margin-top: 20px; }
+  }
   @media (min-width: 768px) {
     .about { padding-top: 72px; padding-bottom: 88px; font-size: 18px; }
   }
