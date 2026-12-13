@@ -141,10 +141,10 @@ const aboutBody = (site.about ?? '').trim();
     padding-bottom: 64px;
   }
   .hero-text {
-    font-size: clamp(40px, 9vw, 96px);
-    font-weight: 600;
-    line-height: 1.08;
-    letter-spacing: -0.035em;
+    font-size: clamp(42px, 9.4vw, 104px);
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -0.04em;
   }
   .hero-sub {
     margin-top: 22px;
@@ -170,8 +170,9 @@ const aboutBody = (site.about ?? '').trim();
     line-height: 1.4;
     letter-spacing: -0.025em;
     white-space: pre-line;
+    text-wrap: balance; /* 줄바꿈될 때 두 줄 길이를 비슷하게 */
   }
-  .about-body { white-space: pre-line; color: var(--text2); }
+  .about-body { white-space: pre-line; color: var(--text2); max-width: 40em; }
   .about-title + .about-body { margin-top: 16px; }
   @media (min-width: 768px) {
     .about-title { font-size: 32px; }
