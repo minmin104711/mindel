@@ -3,6 +3,12 @@ import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import '../styles/global.css';
 import site from '../data/site.json';
 import Menu from '../components/Menu.astro';
+// 위쪽 메뉴 로고: 바꾸려면 src/assets/logo.svg 파일만 교체하면 돼요
+import logoSvg from '../assets/logo.svg?raw';
+const logo = logoSvg
+  .replace(/\swidth="[^"]*"/, '')
+  .replace(/\sheight="[^"]*"/, '')
+  .replace('<svg', '<svg aria-hidden="true" focusable="false"');
 
 interface Props {
   title?: string;
@@ -42,7 +48,7 @@ const pageTitle = title ? `${title} — MINDEL` : 'MINDEL';
   <body>
     <header class="header">
       <div class="header-in">
-        <a href="/" class="logo">MINDEL</a>
+        <a href="/" class="logo" aria-label="MINDEL 홈" set:html={logo} />
         <Menu />
       </div>
     </header>
@@ -99,9 +105,15 @@ const pageTitle = title ? `${title} — MINDEL` : 'MINDEL';
     padding: 0 var(--gutter);
   }
   .logo {
-    font-size: 19px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
+    display: block;
+    line-height: 0;
+    transition: opacity 0.2s;
+  }
+  .logo:hover { opacity: 0.7; }
+  .logo :global(svg) {
+    display: block;
+    height: 34px;
+    width: auto;
   }
   /* 휴대폰: 메뉴 버튼 왼쪽, 로고 가운데 */
   @media (max-width: 767px) {
@@ -109,8 +121,8 @@ const pageTitle = title ? `${title} — MINDEL` : 'MINDEL';
       position: absolute;
       left: 50%;
       transform: translateX(-50%);
-      font-size: 18px;
     }
+    .logo :global(svg) { height: 28px; }
   }
 
   .footer {
